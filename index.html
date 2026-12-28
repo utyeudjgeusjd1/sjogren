@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0369a1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="干燥评估">
+<title>干燥综合征 ESSDAI & ESSPRI 评估</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230369a1'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white'%3E💧%3C/text%3E%3C/svg%3E">
+<style>
+  .app{
+    --p:#0369a1; --p2:#0ea5e9; --pl:#e0f2fe;
+    --a:#4f46e5; --al:#eef2ff;
+    --bg:#f2f6fa; --card:#ffffff; --line:#e3ebf2;
+    --tx:#152232; --mute:#5d6e82; --faint:#94a3b5;
+    --g:#16a34a; --gl:#e7f7ec; --y:#ca8a04; --yl:#fdf6dc;
+    --o:#ea580c; --ol:#fdeee4; --r:#dc2626; --rl:#fde8e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:15px;line-height:1.5}
+  body.lock{overflow:hidden}
+  .app{max-width:560px;margin:0 auto;background:var(--bg);color:var(--tx);min-height:100vh;position:relative;padding-bottom:calc(152px + env(safe-area-inset-bottom))}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  input,select{font:inherit;color:var(--tx)}
+  [hidden]{display:none!important}
+
+  .hero{background:linear-gradient(135deg,#0c4a6e 0%,#0369a1 52%,#38bdf8 100%);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 54px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero h1{margin:0;font-size:19.5px;font-weight:700;letter-spacing:.3px}
+  .hero p{margin:4px 0 0;font-size:13px;opacity:.88}
+  .hero .badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;font-size:12px}
+  .wrap{padding:0 14px;margin-top:-38px;position:relative;z-index:1}
+
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(12,60,100,.06);margin-bottom:12px;overflow:hidden}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;gap:10px;width:100%;text-align:left}
+  .card-h .t{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;min-width:0}
+  .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--pl);flex:none}
+  .sub{font-size:12px;color:var(--mute);font-weight:400}
+  .chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--pl);color:var(--p);white-space:nowrap;font-weight:600;flex:none}
+  .chip.zero{background:#eef2f6;color:var(--faint);font-weight:500}
+  .caret{transition:transform .2s;color:var(--faint);font-size:12px;flex:none}
+  .collapsed .caret{transform:rotate(-90deg)}
+
+  /* section mode switcher */
+  .secswitch{display:flex;background:#fff;border-radius:14px;padding:4px;margin-bottom:12px;box-shadow:0 2px 10px rgba(12,60,100,.06);gap:4px}
+  .secswitch button{flex:1;padding:9px 4px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mute);transition:all .15s;text-align:center;white-space:nowrap}
+  .secswitch button.on{background:var(--p);color:#fff;box-shadow:0 2px 6px rgba(3,105,161,.25)}
+
+  .form{padding:0 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .form label{display:block;font-size:12px;color:var(--mute)}
+  .form input,.form select{width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfd;outline:none;font-size:14px;appearance:none;-webkit-appearance:none}
+  .form input:focus,.form select:focus{border-color:var(--p2);background:#fff}
+  .form .full{grid-column:1/-1}
+
+  /* ESSPRI 0-10 NRS */
+  .pri-head{background:linear-gradient(90deg,#eef2ff,#f5f8ff);border-bottom:1px solid var(--line)}
+  .pri-head .ico{background:#e0e7ff}
+  .pri-q{padding:13px 16px;border-top:1px solid var(--line)}
+  .pri-q:first-of-type{border-top:0}
+  .pri-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pri-nm{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:6px}
+  .pri-val{font-size:14px;font-weight:700;padding:2px 10px;border-radius:999px;background:#eef2f6;color:var(--mute);white-space:nowrap}
+  .pri-val.set{background:var(--al);color:var(--a)}
+  .pri-ask{font-size:13px;color:var(--mute);margin:4px 0 10px;line-height:1.45}
+  .nrs{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+  .nrs button{height:36px;border-radius:8px;border:1.5px solid var(--line);background:#f9fbfd;font-size:13.5px;font-weight:700;color:var(--tx);padding:0;transition:all .12s}
+  .nrs button:active{transform:scale(.94)}
+  .nrs button.on{color:#fff;border-color:transparent;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+  .nrs-lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:5px}
+  .pri-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 13px;background:#fafcff;border-top:1px solid var(--line);font-size:13px}
+
+  /* ESSDAI quick nav & domain cards */
+  .dnav{padding:4px 14px 13px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .dchip{padding:6px 4px;border-radius:9px;border:1px solid var(--line);background:#f8fbfd;font-size:12px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+  .dchip.act{background:var(--pl);border-color:#7dd3fc;color:var(--p);font-weight:700}
+  .dtools{display:flex;gap:8px;padding:0 14px 12px}
+  .dtools .btn{flex:1;padding:8px 10px;font-size:13px;text-align:center}
+
+  .excl{padding:0 16px 10px;font-size:12px;color:#7c5816;background:#fffdf5;border-top:1px solid #f7eed6;padding-top:8px;line-height:1.5}
+  .opt{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;padding:11px 16px;border-top:1px solid var(--line);transition:background .12s}
+  .opt:active{background:#f5faff}
+  .rad{width:20px;height:20px;border-radius:50%;border:2px solid #c5d1dc;margin-top:2px;flex:none;position:relative;transition:all .15s;background:#fff}
+  .opt.on{background:#f3f9fe}
+  .opt.on .rad{border-color:var(--p);background:var(--p)}
+  .opt.on .rad:after{content:"";position:absolute;left:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#fff}
+  .opt .m{flex:1;min-width:0}
+  .opt .lt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .opt .ln{font-weight:600;font-size:14.5px}
+  .opt.on .ln{color:var(--p)}
+  .opt .ld{font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.48}
+  .ltag{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;flex:none;white-space:nowrap}
+  .lv0{background:#eef2f6;color:var(--mute)}
+  .lv1{background:var(--yl);color:#a16207}
+  .lv2{background:var(--ol);color:var(--o)}
+  .lv3{background:var(--rl);color:var(--r)}
+  .wbadge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:#eef2f6;color:var(--mute);margin-left:6px}
+
+  /* baseline */
+  .fld{padding:11px 16px;border-top:1px solid var(--line)}
+  .fld .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .fld .nm{font-weight:600;font-size:14.5px}
+  .numbox{display:flex;align-items:center;gap:6px}
+  .numbox input{width:84px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfd;text-align:right;font-size:15px;font-weight:600;outline:none}
+  .numbox input:focus{border-color:var(--p2);background:#fff}
+  .numbox .u{font-size:12px;color:var(--mute);min-width:24px}
+  .clr{width:26px;height:26px;border-radius:50%;background:#eef2f6;color:var(--mute);font-size:13px;flex:none}
+
+  .notice{display:flex;gap:10px;padding:12px 14px;background:#fff;border-radius:14px;font-size:12.5px;color:var(--mute);margin-bottom:12px;box-shadow:0 2px 10px rgba(12,60,100,.05)}
+  .notice b{color:var(--tx)}
+
+  /* bottom dual scorebar */
+  .scorebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(12,60,100,.18);display:flex;align-items:center;padding:9px 10px;gap:7px;z-index:20}
+  .sbox{min-width:54px;height:48px;padding:3px 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;flex:none;transition:background .2s}
+  .sbox small{font-size:9.5px;font-weight:700;opacity:.9;line-height:1;letter-spacing:.2px}
+  .sbox b{font-size:18px;font-weight:800;line-height:1.15;margin-top:2px}
+  .sb-info{flex:1;min-width:0;padding:0 2px}
+  .sb-l{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-s{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .btn{background:var(--p);color:#fff;padding:11px 13px;border-radius:12px;font-weight:600;font-size:14px;white-space:nowrap}
+  .btn:active{opacity:.85}
+  .btn.ghost{background:var(--pl);color:var(--p)}
+  .btn.line{background:#fff;color:var(--tx);border:1px solid var(--line)}
+
+  .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:21}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--faint);gap:2px}
+  .tab svg{width:22px;height:22px}
+  .tab.on{color:var(--p);font-weight:600}
+
+  /* result sheet */
+  .mask{position:fixed;inset:0;background:rgba(10,25,45,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+  .mask.show{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:100%;max-width:560px;max-height:92vh;background:var(--bg);border-radius:22px 22px 0 0;z-index:41;transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .sheet.show{transform:translate(-50%,0)}
+  .sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+  .grab{width:40px;height:4px;border-radius:4px;background:#cfd9e3;margin:8px auto 0}
+  .sheet-b{overflow-y:auto;padding:4px 14px calc(16px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+  .x{width:32px;height:32px;border-radius:50%;background:#e3ebf2;display:grid;place-items:center;font-size:16px;color:var(--mute)}
+
+  .dual{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .rcard{background:#fff;border-radius:16px;padding:15px 12px 14px;text-align:center;box-shadow:0 2px 10px rgba(12,60,100,.06)}
+  .rcard .rk{font-size:12px;color:var(--mute);font-weight:600}
+  .rcard .rv{font-size:38px;font-weight:800;line-height:1.1;margin:6px 0 2px}
+  .rcard .rm{font-size:11.5px;color:var(--faint)}
+  .rcard .rl{display:inline-block;margin-top:8px;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:700}
+  .mini-g{margin:12px 4px 0;position:relative}
+  .mini-g .bars{display:flex;gap:2px;height:7px}
+  .mini-g .bars div{flex:1;border-radius:3px}
+  .mini-g .lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:3px}
+
+  .sec{padding:14px 16px}
+  .sec h3{margin:0 0 9px;font-size:15px;display:flex;align-items:center;gap:6px}
+  .advice{font-size:13.5px;line-height:1.62;padding:11px 13px;border-radius:12px}
+  .alert{margin-top:9px;padding:10px 12px;border-radius:10px;background:var(--rl);color:#991b1b;font-size:13px;line-height:1.5}
+  .kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+  .kv:first-of-type{border-top:0}
+  .kv .l{color:var(--mute);min-width:0}
+  .kv>b,.kv>span:last-child{white-space:nowrap;flex-shrink:0}
+  .sysbar{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}
+  .sysbar .n{width:118px;flex:none;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sysbar .tr{flex:1;height:8px;background:#edf2f7;border-radius:6px;overflow:hidden}
+  .sysbar .tr i{display:block;height:100%;background:var(--p2);border-radius:6px}
+  .sysbar .pt{width:38px;text-align:right;font-weight:700;flex:none}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+  .actions .btn{text-align:center}
+  .disc{font-size:11.5px;color:var(--faint);text-align:center;line-height:1.6;padding:6px 8px 4px}
+
+  /* history */
+  .hrow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+  .hrow:first-child{border-top:0}
+  .hpair{display:flex;gap:5px;flex:none}
+  .hnum{min-width:44px;height:44px;padding:0 5px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px;line-height:1.1}
+  .hnum small{font-size:9px;font-weight:600;opacity:.88}
+  .hm{flex:1;min-width:0}
+  .hm .a{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+  .hm .b{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .empty{padding:36px 20px;text-align:center;color:var(--faint);font-size:14px}
+  .empty .e{font-size:38px;margin-bottom:8px}
+  .trend svg{display:block;width:100%;height:auto}
+  .filter{padding:0 16px 10px}
+  .filter select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#f8fbfd;font-size:14px}
+
+  /* guide */
+  .g p{margin:0 0 10px;font-size:14px;color:#2c3e50;line-height:1.7}
+  .g ul{margin:0 0 10px;padding-left:18px;font-size:14px;color:#2c3e50;line-height:1.7}
+  .formula{background:#f3f7fb;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:10px;font-family:ui-monospace,Menlo,monospace;color:#153652}
+  .lvtable{width:100%;border-collapse:collapse;font-size:13px}
+  .lvtable td,.lvtable th{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+  .lvtable th{font-weight:600;color:var(--mute);font-size:12px}
+  .dotc{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+
+  .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:rgba(15,30,48,.9);color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:all .2s;max-width:82%;text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .quick{display:flex;gap:8px;padding:0 0 12px}
+  .quick .btn{flex:1;padding:10px;font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ================= 评估页 ================= -->
+<section id="view-assess">
+  <div class="hero">
+    <h1>干燥综合征 ESSDAI &amp; ESSPRI 评估</h1>
+    <p>EULAR 系统疾病活动指数（12 域）· 患者自我报告指数（3 项）</p>
+    <span class="badge">💧 医师系统评估 + 患者近 2 周症状自评联合工具</span>
+  </div>
+  <div class="wrap">
+
+    <!-- 评估模式切换 -->
+    <div class="secswitch" id="secSwitch">
+      <button class="on" data-sec="both">联合评估</button>
+      <button data-sec="pri">ESSPRI 自评</button>
+      <button data-sec="dai">ESSDAI 系统</button>
+    </div>
+
+    <!-- 患者信息 -->
+    <div class="card" id="patientCard">
+      <button class="card-h" id="patientToggle">
+        <span class="t"><span class="ico">👤</span><span>患者信息 <span class="sub">（选填）</span></span></span>
+        <span class="caret">▼</span>
+      </button>
+      <div class="form" id="patientForm">
+        <label>患者姓名<input id="f_name" placeholder="请输入姓名" autocomplete="off"></label>
+        <label>病历号/ID<input id="f_id" placeholder="病历号" autocomplete="off"></label>
+        <label>性别<select id="f_sex"><option value="">请选择</option><option>女</option><option>男</option></select></label>
+        <label>年龄<input id="f_age" type="number" inputmode="numeric" placeholder="岁"></label>
+        <label>评估日期<input id="f_date" type="date"></label>
+        <label>随访阶段<select id="f_stage"><option value="">请选择</option><option>初诊</option><option>复诊</option></select></label>
+        <label class="full">评估医师<input id="f_doc" placeholder="医师姓名" autocomplete="off"></label>
+      </div>
+    </div>
+
+    <!-- ============ ESSPRI 患者自我报告指数 ============ -->
+    <div class="card" id="priSection">
+      <div class="card-h pri-head">
+        <span class="t"><span class="ico">🗣️</span><span>ESSPRI 患者自我报告指数<div class="sub">评估过去 2 周症状最重程度 · 三项 0–10 分取均值</div></span></span>
+        <span class="chip zero" id="priChip">未填</span>
+      </div>
+      <div id="priList"></div>
+      <div class="pri-foot">
+        <span id="priHint" class="sub">点击每题 0–10 数字完成自评（&lt; 5 分为可接受状态 PASS）</span>
+        <div style="display:flex;gap:6px;flex:none">
+          <button class="chip" id="priZero" style="background:#eef2f6;color:var(--mute)">全设为0</button>
+          <button class="chip" id="priClear" style="background:#eef2f6;color:var(--mute)">清空</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ ESSDAI 系统活动度指数 ============ -->
+    <div id="daiSection">
+      <div class="card">
+        <div class="card-h">
+          <span class="t"><span class="ico">🩺</span><span>ESSDAI 系统活动度总览<div class="sub">12 个器官域 · 点击标签快速跳转</div></span></span>
+          <span class="chip zero" id="daiChip">0 / 123 分</span>
+        </div>
+        <div class="dnav" id="dnav"></div>
+        <div class="dtools">
+          <button class="btn line" id="foldIdle">收起未受累域</button>
+          <button class="btn line" id="expandAll">全部展开</button>
+          <button class="btn line" id="clearDai">重置 12 域</button>
+        </div>
+      </div>
+
+      <div class="notice">
+        <span>⚠️</span>
+        <span><b>ESSDAI 计分原则：</b>仅评估原发性干燥综合征（pSS）相关性活动病变；<b>持续稳定 ≥ 12 个月</b>的不可逆慢性器官损伤，以及感染、药物、结石等非 pSS 因素均计为 <b>0 分（无活动）</b>。</span>
+      </div>
+
+      <div id="domains"></div>
+    </div>
+
+    <!-- ============ 基线对比（MCII） ============ -->
+    <div class="card" id="baseSection">
+      <div class="card-h"><span class="t"><span class="ico">📉</span><span>疗效改善评估 MCII <span class="sub">（选填）</span><div class="sub">对比基线或上次得分，自动判定最小临床重要改善</div></span></span></div>
+      <div class="fld" id="baseDaiRow">
+        <div class="top"><div><div class="nm">基线 / 上次 ESSDAI</div><div class="sub">下降 ≥ 3 分为达标</div></div>
+          <div class="numbox"><input id="v_bdai" type="number" inputmode="decimal" placeholder="—"><span class="u">分</span><button class="clr" data-clr="bdai">✕</button></div></div>
+      </div>
+      <div class="fld" id="basePriRow">
+        <div class="top"><div><div class="nm">基线 / 上次 ESSPRI</div><div class="sub">下降 ≥ 1 分或 ≥ 15% 为达标</div></div>
+          <div class="numbox"><input id="v_bpri" type="number" inputmode="decimal" placeholder="—"><span class="u">分</span><button class="clr" data-clr="bpri">✕</button></div></div>
+        <div style="margin-top:9px"><button class="btn ghost" id="fillBase" style="padding:8px 12px;font-size:13px">↺ 调取该患者上次记录</button></div>
+      </div>
+    </div>
+
+    <div class="quick">
+      <button class="btn line" id="resetBtn">↺ 清空重评</button>
+      <button class="btn" id="resultBtn2">生成评估结果</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 记录页 ================= -->
+<section id="view-history" hidden>
+  <div class="hero"><h1>评估记录</h1><p>保存在本机，可追踪 ESSDAI 与 ESSPRI 变化趋势</p></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="card-h"><span class="t"><span class="ico">📈</span>病情变化趋势</span><span class="sub" id="trendCount"></span></div>
+      <div class="filter"><select id="patientFilter"></select></div>
+      <div class="trend" id="trend" style="padding:0 10px 12px"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="t"><span class="ico">🗂</span>历史记录</span><button class="chip" id="clearHist" style="background:var(--rl);color:var(--r)">清空</button></div>
+      <div id="histList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 说明页 ================= -->
+<section id="view-guide" hidden>
+  <div class="hero"><h1>使用说明与标准</h1><p>EULAR 干燥综合征 ESSDAI 与 ESSPRI 评分指南</p></div>
+  <div class="wrap g">
+    <div class="card"><div class="sec">
+      <h3>📘 为什么同时评估 ESSDAI 与 ESSPRI？</h3>
+      <p>欧洲抗风湿病联盟（EULAR）与中华医学会风湿病学分会《原发性干燥综合征诊疗规范》推荐将 <b>ESSDAI</b> 与 <b>ESSPRI</b> 联合用于干燥综合征（pSS / SjD）病情评估：</p>
+      <ul>
+        <li><b>ESSDAI（医师评估）</b>：衡量 12 个器官系统的客观全身疾病活动度（0–123 分）。</li>
+        <li><b>ESSPRI（患者自评）</b>：衡量患者过去 2 周干燥、疲劳、疼痛的主观症状负担（0–10 分）。</li>
+        <li>研究表明两者相关性较低、彼此互补：部分患者全身脏器活动低但干燥乏力症状重，另一部分患者症状轻却存在严重内脏受累，联合评估才能完整反映疾病全貌。</li>
+      </ul>
+    </div></div>
+
+    <div class="card"><div class="sec">
+      <h3>🧮 计算公式与排除原则</h3>
+      <p><b>1. ESSDAI（系统疾病活动指数）</b></p>
+      <div class="formula">各域得分 = 活动度等级(0/1/2/3) × 器官域权重(1~6)<br>ESSDAI 总分 = 12 个域得分之和（理论范围 0 – 123 分）</div>
+      <ul>
+        <li>注意：全身症状、腺体、生物学 3 个域最高仅至「中度（2级）」；中枢神经系统（CNS）域无「低度（1级）」，活动即从「中度（2级，10分）」起计。</li>
+        <li><b>排除损伤与非 pSS 病因</b>：持续稳定 <b>≥ 12 个月</b>的不可逆后遗损伤一律计 0 分；感染、药物、结石、骨关节炎等非干燥综合征所致表现计 0 分。</li>
+      </ul>
+      <p><b>2. ESSPRI（患者自我报告指数）</b></p>
+      <div class="formula">ESSPRI = (干燥评分 + 疲劳评分 + 四肢疼痛评分) ÷ 3<br>每项按过去 2 周严重程度 0–10 整数评分（总分 0.0 – 10.0）</div>
+    </div></div>
+
+    <div class="card"><div class="sec">
+      <h3>🎯 病情活动度与症状分级标准</h3>
+      <p style="font-weight:600;margin-bottom:4px">ESSDAI 系统疾病活动度分级</p>
+      <table class="lvtable" id="guideDaiTable"></table>
+      <p style="font-weight:600;margin:14px 0 4px">ESSPRI 患者症状状态分级与疗效标准</p>
+      <table class="lvtable">
+        <tr><th>指标</th><th>阈值标准</th><th>临床意义</th></tr>
+        <tr><td style="white-space:nowrap"><span class="dotc" style="background:var(--g)"></span><b style="color:var(--g)">症状可接受 (PASS)</b></td><td style="white-space:nowrap">ESSPRI &lt; 5.0</td><td>处于患者可接受症状状态（Patient Acceptable Symptom State），维持对症护理与随访。</td></tr>
+        <tr><td style="white-space:nowrap"><span class="dotc" style="background:var(--o)"></span><b style="color:var(--o)">症状负担较重</b></td><td style="white-space:nowrap">ESSPRI ≥ 5.0</td><td>主观症状显著影响生活质量，需针对主导症状（干燥/疲劳/疼痛）加强分泌促进、局部替代、康复锻炼或镇痛干预，并排查纤维肌痛/焦虑抑郁等伴随因素。</td></tr>
+        <tr><td style="white-space:nowrap"><b>ESSDAI 有效改善</b></td><td style="white-space:nowrap">下降 ≥ 3 分</td><td>最小临床重要改善（MCII，适用于基线 ESSDAI ≥ 5 分患者）。</td></tr>
+        <tr><td style="white-space:nowrap"><b>ESSPRI 有效改善</b></td><td style="white-space:nowrap">下降 ≥ 1 分<br>或 ≥ 15%</td><td>最小临床重要改善（MCII，适用于基线 ESSPRI ≥ 5 分患者）。</td></tr>
+      </table>
+    </div></div>
+
+    <div class="card"><div class="sec">
+      <h3>⚖️ ESSDAI 12 域权重与满分速查</h3>
+      <table class="lvtable" id="guideWeightTable"></table>
+    </div></div>
+
+    <div class="card"><div class="sec">
+      <h3>📚 参考文献依据</h3>
+      <ul style="font-size:12.5px;color:var(--mute)">
+        <li>Seror R, et al. EULAR Sjögren's syndrome disease activity index (ESSDAI): development of a consensus systemic disease activity index. <i>Ann Rheum Dis</i>. 2010;69:1103–9.</li>
+        <li>Seror R, et al. EULAR Sjögren's Syndrome Patient Reported Index (ESSPRI): development of a consensus patient index. <i>Ann Rheum Dis</i>. 2011;70:968–72.</li>
+        <li>Seror R, Bowman SJ, et al. EULAR Sjögren's syndrome disease activity index (ESSDAI): a user guide. <i>RMD Open</i>. 2015;1:e000022.</li>
+        <li>Seror R, et al. Defining disease activity states and clinically meaningful improvement in primary Sjögren's syndrome with EULAR primary Sjögren's syndrome disease activity (ESSDAI) and patient-reported indexes (ESSPRI). <i>Ann Rheum Dis</i>. 2016;75:382–9.</li>
+        <li>中华医学会风湿病学分会. 原发性干燥综合征诊疗规范. <i>中华内科杂志</i>. 2020;59(4):269–76.</li>
+      </ul>
+    </div></div>
+    <p class="disc">本工具依据 EULAR ESSDAI / ESSPRI 标准指南构建，仅供专业医务人员辅助评估参考，<br>不能替代临床医师的综合判断与诊疗决策。</p>
+  </div>
+</section>
+
+<!-- 底部悬浮双指标条 -->
+<div class="scorebar" id="scorebar">
+  <div class="sbox" id="sbDai" style="background:#16a34a"><small>ESSDAI</small><b id="sbDaiVal">0</b></div>
+  <div class="sbox" id="sbPri" style="background:#94a3b5"><small>ESSPRI</small><b id="sbPriVal">—</b></div>
+  <div class="sb-info">
+    <div class="sb-l" id="sbLine1">低度活动（无系统受累）</div>
+    <div class="sb-s" id="sbLine2">自评未填 · 已受累 0/12 域</div>
+  </div>
+  <button class="btn" id="resultBtn">查看结果</button>
+</div>
+
+<!-- 底部导航 -->
+<nav class="tabbar">
+  <button class="tab on" data-view="assess"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6v3H9z"/><path d="M9 12l2 2 4-4"/></svg>评估</button>
+  <button class="tab" data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>记录</button>
+  <button class="tab" data-view="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>说明</button>
+</nav>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <div class="sheet-h"><b style="font-size:17px">评估结果</b><button class="x" id="closeSheet">✕</button></div>
+  <div class="sheet-b" id="sheetBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  /* ================= 1. ESSPRI 三项问题（过去 2 周，0-10 NRS） ================= */
+  var PRI_ITEMS=[
+    {k:'dry', icon:'💧', n:'整体干燥程度', en:'Dryness',
+     q:'在过去 2 周内，您的整体干燥症状有多严重？（包括眼干、口干、鼻腔、皮肤或外阴干燥等）',
+     min:'0 无干燥', max:'10 所能想象最重干燥'},
+    {k:'fat', icon:'🔋', n:'疲劳 / 乏力程度', en:'Fatigue',
+     q:'在过去 2 周内，您的疲劳或乏力症状有多严重？',
+     min:'0 无疲劳', max:'10 所能想象最重疲劳'},
+    {k:'pain',icon:'⚡', n:'关节或肌肉疼痛', en:'Limb Pain',
+     q:'在过去 2 周内，您四肢（手臂或腿部）的关节或肌肉疼痛有多严重？',
+     min:'0 无疼痛', max:'10 所能想象最重疼痛'}
+  ];
+
+  /* ================= 2. ESSDAI 12 个器官域（EULAR 2015 User Guide） ================= */
+  var DOMAINS=[
+    {k:'const', sn:'全身症状', n:'全身症状', en:'Constitutional', icon:'🌡️', w:3,
+     ex:'排除感染性发热及主动减重（发热/盗汗评估近 4 周，减重评估近 12 周；更年期等非 pSS 因素计 0 分）。',
+     opts:[
+       {lv:0, t:'无活动', d:'无以下全身症状。'},
+       {lv:1, t:'低度活动', d:'轻度或间歇性发热（37.5–38.5℃）/ 盗汗，和/或非自愿体重减轻 5%–10%。'},
+       {lv:2, t:'中度活动', d:'高热（> 38.5℃，每周至少 2 次）/ 湿透睡衣的严重盗汗，和/或非自愿体重减轻 > 10%。'}
+     ]},
+    {k:'lymph', sn:'淋巴结', n:'淋巴结肿大与淋巴瘤', en:'Lymphadenopathy & Lymphoma', icon:'🦠', w:4,
+     ex:'排除感染所致淋巴结肿大；已结束治疗且完全缓解 > 6 个月的淋巴瘤、MGUS、多发性骨髓瘤不计分。',
+     opts:[
+       {lv:0, t:'无活动', d:'无淋巴结肿大、脾肿大或恶性 B 细胞增殖性疾病。'},
+       {lv:1, t:'低度活动', d:'任一区域淋巴结肿大 ≥ 1 cm，或腹股沟区淋巴结 ≥ 2 cm。'},
+       {lv:2, t:'中度活动', d:'任一区域淋巴结肿大 ≥ 2 cm，或腹股沟区 ≥ 3 cm，和/或脾肿大（触诊可及或影像学证实）。'},
+       {lv:3, t:'高度活动', d:'当前存在恶性 B 细胞增殖性疾病（WHO 分类成熟 B 细胞肿瘤 / 淋巴瘤）。'}
+     ]},
+    {k:'gland', sn:'腺体', n:'腺体受累', en:'Glandular', icon:'🫧', w:2,
+     ex:'通过临床查体（非超声）评估；排除结石、感染、结节病、IgG4 相关疾病；仅由淋巴瘤引起的肿大计入淋巴瘤域。',
+     opts:[
+       {lv:0, t:'无活动', d:'无腺体肿大。'},
+       {lv:1, t:'低度活动', d:'轻度肿大：腮腺肿大（≤ 3 cm），或局限性颌下腺肿大（≤ 2 cm）或泪腺肿大（≤ 1 cm）。'},
+       {lv:2, t:'中度活动', d:'明显肿大：腮腺肿大（> 3 cm），或显著颌下腺肿大（> 2 cm）或泪腺肿大（> 1 cm）。'}
+     ]},
+    {k:'artic', sn:'关节', n:'关节受累', en:'Articular', icon:'🦴', w:2,
+     ex:'排除骨关节炎、感染、代谢/晶体性关节炎及其他风湿免疫病；滑膜炎计数基于 DAS28 的 28 个关节。',
+     opts:[
+       {lv:0, t:'无活动', d:'当前无活动性关节受累。'},
+       {lv:1, t:'低度活动', d:'手、腕、踝和/或足部炎性关节痛，伴晨僵 > 30 分钟（近 4 周）。'},
+       {lv:2, t:'中度活动', d:'1–5 个关节滑膜炎（28 关节计数）。'},
+       {lv:3, t:'高度活动', d:'≥ 6 个关节滑膜炎（28 关节计数）。'}
+     ]},
+    {k:'cutan', sn:'皮肤', n:'皮肤受累', en:'Cutaneous', icon:'🌸', w:3,
+     ex:'持续稳定 ≥ 12 个月的慢性损伤计 0 分；排除感染、药疹、肿瘤及系统性红斑狼疮。',
+     opts:[
+       {lv:0, t:'无活动', d:'当前无活动性皮肤受累。'},
+       {lv:1, t:'低度活动', d:'多形红斑（Erythema multiforme）。'},
+       {lv:2, t:'中度活动', d:'局限性皮肤血管炎（含荨麻疹性血管炎，体表面积 < 18%），或局限于足踝部的紫癜，或亚急性皮肤型红斑狼疮（SCLE）。'},
+       {lv:3, t:'高度活动', d:'弥漫性皮肤血管炎（含荨麻疹性血管炎，≥ 18% 体表面积），或弥漫性紫癜，或血管炎相关皮肤溃疡。'}
+     ]},
+    {k:'pulm', sn:'肺部', n:'肺部受累', en:'Pulmonary', icon:'🫁', w:5,
+     ex:'稳定 ≥ 12 个月的陈旧病变、吸烟/感染/心衰等非 pSS 因素，以及单纯气道干燥引起的干咳均计 0 分。',
+     opts:[
+       {lv:0, t:'无活动', d:'当前无活动性肺部受累。'},
+       {lv:1, t:'低度活动', d:'支气管受累（HRCT 或肺功能证实）所致持续咳嗽且胸片无异常；或影像/HRCT 示间质性肺病（ILD）但无气短且肺功能正常。'},
+       {lv:2, t:'中度活动', d:'HRCT 证实 ILD，伴活动后气短（NYHA II 级）或肺功能异常（40% ≤ DLCO < 70% 或 60% ≤ FVC < 80%）。'},
+       {lv:3, t:'高度活动', d:'HRCT 证实 ILD，伴静息/日常轻微活动气短（NYHA III–IV 级）或肺功能重度异常（DLCO < 40% 或 FVC < 60%）。'}
+     ]},
+    {k:'renal', sn:'肾脏', n:'肾脏受累', en:'Renal', icon:'💧', w:5,
+     ex:'稳定 ≥ 12 个月的慢性损伤及高血压、糖尿病、药物、感染等非 pSS 肾损害计 0 分；已行肾活检者优先按病理分级。',
+     opts:[
+       {lv:0, t:'无活动', d:'尿蛋白 < 0.5 g/24h，无血尿、白细胞尿、酸中毒，或为长期稳定的损伤性蛋白尿。'},
+       {lv:1, t:'低度活动', d:'肾小管酸中毒（RTA）不伴肾功能不全；或肾小球受累伴尿蛋白 0.5–1 g/24h，且无血尿、GFR ≥ 60 mL/min。'},
+       {lv:2, t:'中度活动', d:'RTA 伴肾功能不全（GFR < 60 mL/min）；或肾小球受累伴尿蛋白 1–1.5 g/24h（无血尿且 GFR ≥ 60）；或病理示膜性肾病 / 显著间质淋巴细胞浸润。'},
+       {lv:3, t:'高度活动', d:'肾小球受累伴尿蛋白 > 1.5 g/24h，或血尿，或 GFR < 60 mL/min；或病理示增殖性肾小球肾炎 / 冷球蛋白血症相关肾损害。'}
+     ]},
+    {k:'musc', sn:'肌肉', n:'肌肉受累', en:'Muscular', icon:'💪', w:6,
+     ex:'排除糖皮质激素、他汀类药物、感染、纤维肌痛所致肌无力/肌痛；须有肌电图（EMG）、肌肉 MRI 或肌活检至少一项阳性证实。',
+     opts:[
+       {lv:0, t:'无活动', d:'当前无活动性肌肉受累。'},
+       {lv:1, t:'低度活动', d:'轻度活动性肌炎（EMG、MRI 或活检异常），无肌无力，且肌酸激酶正常或轻度升高（N ≤ CK ≤ 2N）。'},
+       {lv:2, t:'中度活动', d:'中度活动性肌炎（EMG、MRI 或活检证实），伴肌无力（肌力最差 4/5 级）或 CK 升高（2N < CK ≤ 4N）。'},
+       {lv:3, t:'高度活动', d:'高度活动性肌炎（EMG、MRI 或活检证实），伴显著肌无力（肌力 ≤ 3/5 级）或 CK 显著升高（> 4N）。'}
+     ]},
+    {k:'pns', sn:'周围神经', n:'周围神经系统', en:'Peripheral Nervous System (PNS)', icon:'⚡', w:5,
+     ex:'稳定 ≥ 12 个月的陈旧神经损伤，及糖尿病、代谢、中毒、遗传等非 pSS 病因计 0 分。',
+     opts:[
+       {lv:0, t:'无活动', d:'当前无活动性周围神经受累。'},
+       {lv:1, t:'低度活动', d:'神经传导（NCS）证实的纯感觉性轴索多发性神经病，或三叉神经（第 V 对颅神经）痛，或确诊的小纤维神经病。'},
+       {lv:2, t:'中度活动', d:'NCS 证实的轴索感觉运动神经病（肌力最差 4/5 级）、伴冷球蛋白血管炎的纯感觉神经病、感觉神经节病（轻/中度共济失调）、CIDP 伴轻度功能障碍，或周围源性颅神经受累（三叉神经痛除外）。'},
+       {lv:3, t:'高度活动', d:'NCS 证实的轴索感觉运动神经病（肌力 ≤ 3/5 级）、血管炎性周围神经病（多发性单神经炎等）、神经节病致重度共济失调，或 CIDP 伴重度功能障碍（肌力 ≤ 3/5 级或重度共济失调）。'}
+     ]},
+    {k:'cns', sn:'中枢神经', n:'中枢神经系统', en:'Central Nervous System (CNS)', icon:'🧠', w:5,
+     ex:'注意本域无「低度活动」档。稳定 ≥ 12 个月的陈旧病变，及脑动脉硬化/心源性栓塞、感染、确诊多发性硬化（MS）计 0 分。',
+     opts:[
+       {lv:0, t:'无活动', d:'当前无活动性中枢神经受累。'},
+       {lv:2, t:'中度活动', d:'中枢源性颅神经受累、视神经炎，或纯感觉障碍的多发性硬化样综合征，或经证实的认知功能障碍。'},
+       {lv:3, t:'高度活动', d:'脑血管炎伴脑卒中（CVA）或 TIA、癫痫发作、横贯性脊髓炎、淋巴细胞性脑膜炎、伴运动障碍的多发性硬化样综合征。'}
+     ]},
+    {k:'hem', sn:'血液系统', n:'血液系统', en:'Haematological', icon:'🩸', w:2,
+     ex:'仅计入自身免疫性血细胞减少；严格排除缺铁/维生素缺乏性贫血、药物/病毒感染、脾功能亢进及非自身免疫性血液病。',
+     opts:[
+       {lv:0, t:'无活动', d:'无自身免疫性血细胞减少。'},
+       {lv:1, t:'低度活动', d:'自身免疫性血细胞减少：中性粒细胞 1.0 < ANC < 1.5 ×10⁹/L，和/或 100 < Hb < 120 g/L，和/或 100 < PLT < 150 ×10⁹/L；或淋巴细胞 0.5 < LYM < 1.0 ×10⁹/L。'},
+       {lv:2, t:'中度活动', d:'自身免疫性血细胞减少：0.5 ≤ ANC ≤ 1.0 ×10⁹/L，和/或 80 ≤ Hb ≤ 100 g/L，和/或 50 ≤ PLT ≤ 100 ×10⁹/L；或 LYM ≤ 0.5 ×10⁹/L。'},
+       {lv:3, t:'高度活动', d:'自身免疫性血细胞减少：ANC < 0.5 ×10⁹/L，和/或 Hb < 80 g/L，和/或 PLT < 50 ×10⁹/L。'}
+     ]},
+    {k:'bio', sn:'生物学', n:'生物学指标', en:'Biological', icon:'🧪', w:1,
+     ex:'若同时检测 IgG 与 γ-球蛋白取较高项并在随访中保持一致；冷球蛋白阳性即使无症状亦需计分。',
+     opts:[
+       {lv:0, t:'无活动', d:'无以下任何生物学异常。'},
+       {lv:1, t:'低度活动', d:'单克隆球蛋白成分（电泳/免疫固定/游离轻链异常），和/或低补体血症（低 C4、C3 或 CH50），和/或高 γ-球蛋白血症 / IgG 16–20 g/L。'},
+       {lv:2, t:'中度活动', d:'冷球蛋白血症，和/或高 γ-球蛋白血症 / IgG > 20 g/L，和/或新发低 γ-球蛋白血症或近期 IgG 降至 < 5 g/L。'}
+     ]}
+  ];
+  var MAX_DAI=123;
+
+  var DAI_LEVELS=[
+    {min:0, max:4,  name:'低度系统活动', en:'Low Disease Activity', c:'#16a34a', bg:'#e7f7ec', th:'< 5 分',
+     adv:'全身系统疾病活动度低（0 分为无系统活动）。以局部外分泌腺对症替代及促分泌治疗为主，定期监测脏器功能与生物学指标（每 6–12 个月复评）。'},
+    {min:5, max:13, name:'中度系统活动', en:'Moderate Disease Activity', c:'#ea580c', bg:'#fdeee4', th:'5 – 13 分',
+     adv:'存在中度系统器官受累。建议依据受累器官类型与权重启动或调整全身治疗（如羟氯喹、小~中等剂量糖皮质激素联合甲氨蝶呤/来氟米特/艾拉莫德/吗替麦考酚酯等免疫抑制剂），每 1–3 个月复评。'},
+    {min:14,max:123,name:'高度系统活动', en:'High Disease Activity', c:'#dc2626', bg:'#fde8e8', th:'≥ 14 分',
+     adv:'重度系统活动或重要脏器受累。需积极专科强化干预（足量/冲击糖皮质激素联合环磷酰胺、利妥昔单抗等免疫抑制或生物靶向治疗，合并淋巴瘤者行血液/肿瘤多学科诊治），密切随访。'}
+  ];
+
+  /* ================= 存储与状态 ================= */
+  var mem={};
+  var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return k in mem?mem[k]:d}},
+             set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}}};
+  var K_DRAFT='sjogren_draft', K_HIST='sjogren_history';
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function f1(v){return (Math.round(v*10)/10).toFixed(1)}
+  function nrsColor(v){return v<=2?'#16a34a':v<=4?'#65a30d':v<=6?'#ca8a04':v<=8?'#ea580c':'#dc2626'}
+
+  var PF=['name','id','sex','age','date','stage','doc'];
+  var dai={}, pri={dry:null,fat:null,pain:null}, secMode='both', folded={};
+  DOMAINS.forEach(function(d){dai[d.k]=0});
+
+  var draft=store.get(K_DRAFT,null);
+  if(draft){
+    if(draft.dai)DOMAINS.forEach(function(d){if(draft.dai[d.k]!=null)dai[d.k]=draft.dai[d.k]});
+    if(draft.pri)PRI_ITEMS.forEach(function(it){if(draft.pri[it.k]!=null)pri[it.k]=draft.pri[it.k]});
+    if(draft.secMode)secMode=draft.secMode;
+  }
+
+  function patient(){var p={};PF.forEach(function(f){p[f]=$('f_'+f).value.trim()});return p}
+  function bval(id){var s=$('v_'+id).value;if(s===''||s==null)return null;var n=parseFloat(s);return isNaN(n)?null:n}
+  function saveDraft(){
+    store.set(K_DRAFT,{dai:dai,pri:pri,p:patient(),secMode:secMode,bdai:$('v_bdai').value,bpri:$('v_bpri').value});
+  }
+
+  /* ================= 渲染 ESSPRI ================= */
+  function renderPri(){
+    var h='';
+    PRI_ITEMS.forEach(function(it){
+      var v=pri[it.k];
+      h+='<div class="pri-q" data-pk="'+it.k+'"><div class="pri-top"><span class="pri-nm"><span>'+it.icon+'</span>'+it.n+' <span class="sub">'+it.en+'</span></span>'+
+         '<span class="pri-val'+(v!=null?' set':'')+'" id="pv_'+it.k+'">'+(v!=null?v+' / 10':'未选')+'</span></div>'+
+         '<div class="pri-ask">'+it.q+'</div><div class="nrs">';
+      for(var i=0;i<=10;i++){
+        var on=(v===i);
+        h+='<button type="button" data-pk="'+it.k+'" data-v="'+i+'" class="'+(on?'on':'')+'" style="'+(on?'background:'+nrsColor(i):'')+'">'+i+'</button>';
+      }
+      h+='</div><div class="nrs-lbl"><span>'+it.min+'</span><span>'+it.max+'</span></div></div>';
+    });
+    $('priList').innerHTML=h;
+  }
+
+  $('priList').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-pk]');if(!b)return;
+    var k=b.dataset.pk, v=+b.dataset.v;
+    pri[k]=(pri[k]===v)?null:v;
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+    renderPri();update();saveDraft();
+  });
+  $('priZero').onclick=function(){PRI_ITEMS.forEach(function(it){pri[it.k]=0});renderPri();update();saveDraft();toast('ESSPRI 三项已设为 0 分')};
+  $('priClear').onclick=function(){PRI_ITEMS.forEach(function(it){pri[it.k]=null});renderPri();update();saveDraft()};
+
+  /* ================= 渲染 ESSDAI 12 域 ================= */
+  function renderDomains(){
+    $('dnav').innerHTML=DOMAINS.map(function(d,i){
+      var sc=dai[d.k]*d.w;
+      return '<button type="button" class="dchip'+(sc?' act':'')+'" data-go="'+d.k+'" id="dc_'+d.k+'">'+(sc?d.sn+' +'+sc:(i+1)+'.'+d.sn)+'</button>';
+    }).join('');
+
+    var h='';
+    DOMAINS.forEach(function(d,idx){
+      var cur=dai[d.k], sc=cur*d.w, isFold=!!folded[d.k];
+      h+='<div class="card'+(isFold?' collapsed':'')+'" id="dom_'+d.k+'"><button type="button" class="card-h" data-fold="'+d.k+'">'+
+         '<span class="t"><span class="ico">'+d.icon+'</span><span>'+(idx+1)+'. '+d.n+'<span class="wbadge">×'+d.w+'</span>'+
+         '<div class="sub">'+d.en+'</div></span></span>'+
+         '<span style="display:flex;align-items:center;gap:8px"><span class="chip'+(sc?'':' zero')+'" id="dch_'+d.k+'">'+sc+' 分</span><span class="caret">▼</span></span></button>';
+      h+='<div id="db_'+d.k+'"'+(isFold?' hidden':'')+'><div class="excl">排除/注意：'+d.ex+'</div>';
+      d.opts.forEach(function(o){
+        var pts=o.lv*d.w, on=(cur===o.lv);
+        h+='<button type="button" class="opt'+(on?' on':'')+'" data-dk="'+d.k+'" data-lv="'+o.lv+'">'+
+           '<span class="rad"></span><div class="m"><div class="lt"><span class="ln">'+o.t+'</span>'+
+           '<span class="ltag lv'+o.lv+'">'+(o.lv===0?'0 分':o.lv+'×'+d.w+' = '+pts+' 分')+'</span></div>'+
+           '<div class="ld">'+o.d+'</div></div></button>';
+      });
+      h+='</div></div>';
+    });
+    $('domains').innerHTML=h;
+  }
+
+  $('dnav').addEventListener('click',function(e){
+    var b=e.target.closest('[data-go]');if(!b)return;
+    var k=b.dataset.go;
+    if(folded[k]){folded[k]=false;$('dom_'+k).classList.remove('collapsed');$('db_'+k).hidden=false}
+    $('dom_'+k).scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  $('domains').addEventListener('click',function(e){
+    var fb=e.target.closest('[data-fold]');
+    if(fb){var k=fb.dataset.fold;folded[k]=!folded[k];$('dom_'+k).classList.toggle('collapsed',folded[k]);$('db_'+k).hidden=folded[k];return}
+    var ob=e.target.closest('.opt');if(!ob)return;
+    var dk=ob.dataset.dk, lv=+ob.dataset.lv;
+    dai[dk]=lv;
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+    var box=$('db_'+dk);
+    box.querySelectorAll('.opt').forEach(function(x){x.classList.toggle('on',+x.dataset.lv===lv)});
+    update();saveDraft();
+  });
+  $('foldIdle').onclick=function(){
+    DOMAINS.forEach(function(d){var f=(dai[d.k]===0);folded[d.k]=f;$('dom_'+d.k).classList.toggle('collapsed',f);$('db_'+d.k).hidden=f});
+    toast('已收起无活动域，保留受累域');
+  };
+  $('expandAll').onclick=function(){
+    DOMAINS.forEach(function(d){folded[d.k]=false;$('dom_'+d.k).classList.remove('collapsed');$('db_'+d.k).hidden=false});
+  };
+  $('clearDai').onclick=function(){
+    var any=DOMAINS.some(function(d){return dai[d.k]>0});
+    if(!any)return;
+    if(confirm('将 12 个器官域全部重置为 0 分（无活动）？')){DOMAINS.forEach(function(d){dai[d.k]=0});renderDomains();update();saveDraft()}
+  };
+
+  /* ================= 模式切换与表单 ================= */
+  function applySecMode(){
+    document.querySelectorAll('#secSwitch button').forEach(function(b){b.classList.toggle('on',b.dataset.sec===secMode)});
+    $('priSection').hidden=(secMode==='dai');
+    $('daiSection').hidden=(secMode==='pri');
+    $('baseDaiRow').hidden=(secMode==='pri');
+    $('basePriRow').hidden=(secMode==='dai');
+    $('sbDai').hidden=(secMode==='pri');
+    $('sbPri').hidden=(secMode==='dai');
+    update();
+  }
+  $('secSwitch').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-sec]');if(!b)return;
+    secMode=b.dataset.sec;applySecMode();saveDraft();
+  });
+
+  PF.forEach(function(f){var el=$('f_'+f);if(draft&&draft.p&&draft.p[f])el.value=draft.p[f];el.addEventListener('input',saveDraft);el.addEventListener('change',saveDraft)});
+  if(!$('f_date').value)$('f_date').value=today();
+  ['bdai','bpri'].forEach(function(k){
+    var el=$('v_'+k);if(draft&&draft[k]!=null)el.value=draft[k];
+    el.addEventListener('input',function(){update();saveDraft()});
+  });
+  document.querySelectorAll('[data-clr]').forEach(function(b){b.onclick=function(){$('v_'+b.dataset.clr).value='';update();saveDraft()}});
+  $('patientToggle').onclick=function(){var c=$('patientCard').classList.toggle('collapsed');$('patientForm').hidden=c};
+
+  /* ================= 核心计算 ================= */
+  function daiGradeOf(sc){return sc<5?0:sc<=13?1:2}
+  function calc(){
+    var dTotal=0, active=[];
+    DOMAINS.forEach(function(d,idx){
+      var lv=dai[d.k]||0, pts=lv*d.w;
+      dTotal+=pts;
+      if(lv>0){
+        var opt=d.opts.filter(function(o){return o.lv===lv})[0];
+        active.push({idx:idx+1,k:d.k,sn:d.sn,n:d.n,icon:d.icon,w:d.w,lv:lv,lt:opt?opt.t:'',pts:pts});
+      }
+    });
+    var dg=daiGradeOf(dTotal);
+
+    var pFilled=PRI_ITEMS.filter(function(it){return pri[it.k]!=null}).length;
+    var pComplete=(pFilled===3), pMean=null, pPass=null;
+    if(pComplete){
+      pMean=(pri.dry+pri.fat+pri.pain)/3;
+      pPass=(pMean<5);
+    }
+
+    var bdai=bval('bdai'), bpri=bval('bpri'), mciiDai=null, mciiPri=null;
+    if(bdai!=null&&bdai>=0){
+      var dd=bdai-dTotal;
+      mciiDai={base:bdai,diff:dd,ok:dd>=3};
+    }
+    if(bpri!=null&&bpri>=0&&pComplete){
+      var dp=bpri-pMean, pct=bpri>0?(dp/bpri*100):(dp>0?100:0);
+      mciiPri={base:bpri,diff:dp,pct:pct,ok:(dp>=1||pct>=15)};
+    }
+    return {dTotal:dTotal,dg:dg,active:active,pFilled:pFilled,pComplete:pComplete,pMean:pMean,pPass:pPass,
+            pri:{dry:pri.dry,fat:pri.fat,pain:pri.pain},mciiDai:mciiDai,mciiPri:mciiPri};
+  }
+
+  function update(){
+    var r=calc(), DL=DAI_LEVELS[r.dg];
+    DOMAINS.forEach(function(d,i){
+      var sc=dai[d.k]*d.w, ch=$('dch_'+d.k), dc=$('dc_'+d.k);
+      if(ch){ch.textContent=sc+' 分';ch.className='chip'+(sc?'':' zero')}
+      if(dc){dc.textContent=sc?d.sn+' +'+sc:(i+1)+'.'+d.sn;dc.className='dchip'+(sc?' act':'')}
+    });
+    $('daiChip').textContent=r.dTotal+' / '+MAX_DAI+' 分';
+    $('daiChip').className='chip'+(r.dTotal?'':' zero');
+
+    if(r.pComplete){
+      var pc=r.pPass? '#16a34a' : (r.pMean>=7?'#dc2626':'#ea580c');
+      $('priChip').textContent=f1(r.pMean)+' · '+(r.pPass?'PASS':'偏高');
+      $('priChip').style.background=r.pPass?'var(--gl)':'var(--ol)';
+      $('priChip').style.color=pc;
+      $('sbPriVal').textContent=f1(r.pMean);
+      $('sbPri').style.background=pc;
+    }else{
+      $('priChip').textContent=r.pFilled?('已填 '+r.pFilled+'/3'):'未填';
+      $('priChip').style.background='#eef2f6';$('priChip').style.color='var(--faint)';
+      $('sbPriVal').textContent=r.pFilled?(r.pFilled+'/3'):'—';
+      $('sbPri').style.background='#94a3b5';
+    }
+
+    $('sbDaiVal').textContent=r.dTotal;
+    $('sbDai').style.background=DL.c;
+
+    if(secMode==='pri'){
+      $('sbLine1').textContent=r.pComplete?(r.pPass?'症状可接受（PASS）':'症状负担较重（≥ 5 分）'):'请点击 0–10 完成 3 题自评';
+      $('sbLine1').style.color=r.pComplete?(r.pPass?'#16a34a':'#ea580c'):'var(--tx)';
+      $('sbLine2').textContent=r.pComplete?('干 '+pri.dry+' · 乏 '+pri.fat+' · 痛 '+pri.pain+'（均值 '+f1(r.pMean)+'）'):('已完成 '+r.pFilled+' / 3 项');
+    }else if(secMode==='dai'){
+      $('sbLine1').textContent=r.dTotal===0?'低度活动（无系统受累）':DL.name;
+      $('sbLine1').style.color=DL.c;
+      $('sbLine2').textContent='受累 '+r.active.length+' / 12 域 · 满分 '+MAX_DAI;
+    }else{
+      $('sbLine1').textContent=(r.dTotal===0?'无系统活动':DL.name);
+      $('sbLine1').style.color=DL.c;
+      $('sbLine2').textContent=(r.pComplete?(r.pPass?'症状可接受':'症状较重'):'自评未填')+' · '+r.active.length+' 域受累';
+    }
+    return r;
+  }
+
+  /* ================= 联合表型解读 ================= */
+  function phenotypeText(r){
+    var lowSys=(r.dTotal<5), okSym=r.pPass;
+    if(lowSys&&okSym)return {t:'低系统活动 + 症状可接受（整体稳定型）',bg:'#e7f7ec',c:'#166534',
+      d:'全身脏器无显著活动性炎症（ESSDAI < 5）且患者主观症状处于可接受范围（ESSPRI < 5）。建议维持当前基础对症护理（人工泪液、口腔护理等），定期门诊随访监测。'};
+    if(lowSys&&!okSym)return {t:'低系统活动 + 高症状负担（症状主导型）',bg:'#fdf6dc',c:'#854d0e',
+      d:'患者主观干燥、疲劳或疼痛负担较重（ESSPRI ≥ 5），但无显著内脏系统活动（ESSDAI < 5）。依据 EULAR 指南，此类患者应优先强化局部替代与促分泌治疗、规律有氧运动及阶梯镇痛，排查伴随纤维肌痛/睡眠障碍，避免盲目升级强效全身免疫抑制剂。'};
+    if(!lowSys&&okSym)return {t:'中/高系统活动 + 症状相对轻（隐匿脏器活动型）',bg:'#fdeee4',c:'#9a3412',
+      d:'患者主观不适尚可接受（ESSPRI < 5），但客观系统疾病活动度升高（ESSDAI ≥ 5）。提示存在“症状与脏器受累分离”，不可因主观症状轻而漏治，需按受累脏器权重积极予以全身免疫调节/免疫抑制治疗并密切复查脏器指标。'};
+    return {t:'中/高系统活动 + 高症状负担（双重高负荷型）',bg:'#fde8e8',c:'#991b1b',
+      d:'同时存在活动性全身器官受累（ESSDAI ≥ 5）与较重主观症状负担（ESSPRI ≥ 5）。需双管齐下：一方面按受累脏器严重度启动或强化激素/免疫抑制剂/生物靶向治疗，另一方面积极联合眼口局部治疗、疼痛管理与疲劳干预。'};
+  }
+
+  /* ================= 结果弹层 ================= */
+  var last=null;
+  function buildResult(){
+    var r=calc(), p=patient(), DL=DAI_LEVELS[r.dg];
+    last={r:r,p:p,dai:JSON.parse(JSON.stringify(dai))};
+    var h='';
+    if(p.name||p.id){
+      h+='<div class="card" style="padding:10px 14px;text-align:center"><span class="sub">'+
+         esc([p.name,p.sex,p.age?p.age+'岁':'',p.stage,p.id?'ID '+p.id:''].filter(Boolean).join(' · '))+'</span></div>';
+    }
+
+    // 双卡片
+    var showDai=(secMode!=='pri'), showPri=(secMode!=='dai');
+    h+='<div class="dual" style="'+(showDai&&showPri?'':'grid-template-columns:1fr')+'">';
+    if(showDai){
+      h+='<div class="rcard"><div class="rk">ESSDAI 系统活动度</div>'+
+         '<div class="rv" style="color:'+DL.c+'">'+r.dTotal+'</div><div class="rm">满分 '+MAX_DAI+' · 受累 '+r.active.length+'/12 域</div>'+
+         '<div class="rl" style="background:'+DL.bg+';color:'+DL.c+'">'+(r.dTotal===0?'低度（无活动）':DL.name)+'</div>'+
+         '<div class="mini-g"><div class="bars">'+
+         DAI_LEVELS.map(function(l,i){return '<div style="background:'+l.c+';opacity:'+(i===r.dg?1:.26)+'"></div>'}).join('')+
+         '</div><div class="lbl"><span>&lt;5 低</span><span>5–13 中</span><span>≥14 高</span></div></div></div>';
+    }
+    if(showPri){
+      if(r.pComplete){
+        var pc=r.pPass?'#16a34a':(r.pMean>=7?'#dc2626':'#ea580c'), pbg=r.pPass?'#e7f7ec':(r.pMean>=7?'#fde8e8':'#fdeee4');
+        h+='<div class="rcard"><div class="rk">ESSPRI 患者自评</div>'+
+           '<div class="rv" style="color:'+pc+'">'+f1(r.pMean)+'</div><div class="rm">满分 10.0 · 干'+pri.dry+'/乏'+pri.fat+'/痛'+pri.pain+'</div>'+
+           '<div class="rl" style="background:'+pbg+';color:'+pc+'">'+(r.pPass?'症状可接受 PASS':'症状负担较重')+'</div>'+
+           '<div class="mini-g"><div class="bars"><div style="background:#16a34a;opacity:'+(r.pPass?1:.26)+'"></div><div style="background:#ea580c;opacity:'+(!r.pPass?1:.26)+'"></div></div>'+
+           '<div class="lbl"><span>&lt;5 可接受</span><span>≥5 较重</span></div></div></div>';
+      }else{
+        h+='<div class="rcard"><div class="rk">ESSPRI 患者自评</div>'+
+           '<div class="rv" style="color:var(--faint);font-size:28px;padding:6px 0">未完成</div><div class="rm">已填 '+r.pFilled+' / 3 项</div>'+
+           '<div class="rl" style="background:#eef2f6;color:var(--mute)">待完成 3 题评分</div></div>';
+      }
+    }
+    h+='</div>';
+
+    // 联合表型或单项建议
+    h+='<div class="card sec"><h3>🩺 临床分层与诊疗建议</h3>';
+    if(showDai&&showPri&&r.pComplete){
+      var ph=phenotypeText(r);
+      h+='<div class="advice" style="background:'+ph.bg+';color:'+ph.c+';margin-bottom:8px"><b>'+ph.t+'</b><br>'+ph.d+'</div>';
+    }
+    if(showDai){
+      h+='<div class="advice" style="background:'+DL.bg+';color:#3a2a12"><b>ESSDAI（'+DL.th+'）：</b>'+DL.adv+'</div>';
+      // 重要受累警示
+      if(dai.lymph===3)h+='<div class="alert">🚨 <b>高度警示：</b>已勾选恶性 B 细胞增殖性疾病（淋巴瘤 +12 分），需血液/肿瘤与风湿免疫多学科协同制定规范治疗方案。</div>';
+      var vital=r.active.filter(function(a){return (a.k==='cns'||a.k==='pns'||a.k==='pulm'||a.k==='renal'||a.k==='musc')&&a.lv>=2});
+      if(vital.length)h+='<div class="alert" style="background:#fdeee4;color:#9a3412">⚠️ 存在重要脏器中/高度活动（<b>'+vital.map(function(v){return v.n+'·'+v.lt}).join('、')+'</b>），建议完善专科影像、肺功能/神经电生理或组织活检并密切监测器官功能。</div>';
+    }
+    if(showPri&&r.pComplete&&!showDai){
+      h+='<div class="advice" style="background:'+(r.pPass?'#e7f7ec':'#fdeee4')+';color:#3a2a12">'+(r.pPass?'ESSPRI < 5.0 分，处于患者可接受症状状态（PASS），建议维持日常对症护理与随访。':'ESSPRI ≥ 5.0 分，患者主观症状负担较重，建议针对高分项（干燥/疲劳/疼痛）强化个体化对症治疗与生活方式干预。')+'</div>';
+    }
+
+    // MCII 对比
+    if((showDai&&r.mciiDai)||(showPri&&r.mciiPri)){
+      h+='<div style="margin-top:10px">';
+      if(showDai&&r.mciiDai){
+        var md=r.mciiDai, ds=md.diff>=0?('下降 '+md.diff+' 分'):('上升 '+Math.abs(md.diff)+' 分');
+        h+='<div class="kv"><span class="l">ESSDAI 疗效（基线 '+md.base+' → '+r.dTotal+'，'+ds+'）</span><b style="color:'+(md.ok?'var(--g)':'var(--o)')+'">'+(md.ok?'✓ 达 MCII（≥3分）':'未达 MCII')+'</b></div>';
+      }
+      if(showPri&&r.mciiPri){
+        var mp=r.mciiPri, ps=mp.diff>=0?('下降 '+f1(mp.diff)+' 分 / '+Math.round(mp.pct)+'%'):('上升 '+f1(Math.abs(mp.diff))+' 分');
+        h+='<div class="kv"><span class="l">ESSPRI 疗效（基线 '+f1(mp.base)+' → '+f1(r.pMean)+'，'+ps+'）</span><b style="color:'+(mp.ok?'var(--g)':'var(--o)')+'">'+(mp.ok?'✓ 达 MCII':'未达 MCII')+'</b></div>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+
+    // ESSPRI 分项明细
+    if(showPri&&r.pComplete){
+      h+='<div class="card sec"><h3>🗣️ ESSPRI 症状分项（近 2 周）</h3>';
+      PRI_ITEMS.forEach(function(it){
+        var v=pri[it.k];
+        h+='<div class="sysbar"><span class="n">'+it.icon+' '+it.n+'</span><span class="tr"><i style="width:'+(v*10)+'%;background:'+nrsColor(v)+'"></i></span><span class="pt" style="color:'+nrsColor(v)+'">'+v+'/10</span></div>';
+      });
+      h+='</div>';
+    }
+
+    // ESSDAI 受累域构成
+    if(showDai){
+      h+='<div class="card sec"><h3>📊 ESSDAI 受累器官域 <span class="sub">（'+r.active.length+' / 12 域）</span></h3>';
+      if(!r.active.length)h+='<div class="sub" style="padding:4px 0">12 个器官域均无活动（0 分）</div>';
+      r.active.forEach(function(a){
+        h+='<div class="kv"><span class="l">'+a.icon+' '+a.n+' <span class="sub">（'+a.lt+' · '+a.lv+'×'+a.w+'）</span></span><span class="ltag lv'+a.lv+'">+'+a.pts+' 分</span></div>';
+        if(r.dTotal>0)h+='<div class="sysbar" style="margin-top:0"><span class="tr"><i style="width:'+(a.pts/r.dTotal*100)+'%"></i></span><span class="pt" style="font-size:11.5px;color:var(--faint)">'+Math.round(a.pts/r.dTotal*100)+'%</span></div>';
+      });
+      h+='</div>';
+    }
+
+    var canShare=!!navigator.share;
+    h+='<div class="actions"><button class="btn" id="saveBtn">💾 保存记录</button><button class="btn ghost" id="copyBtn">📋 复制报告</button>'+
+       (canShare?'<button class="btn line" id="shareBtn">↗ 分享</button>':'')+
+       '<button class="btn line" id="newBtn"'+(canShare?'':' style="grid-column:1/-1"')+'>↺ 新的评估</button></div>';
+    h+='<p class="disc">评估日期：'+esc(p.date||today())+(p.doc?' · 评估医师：'+esc(p.doc):'')+'<br>本结果依据 EULAR ESSDAI / ESSPRI 标准计算，仅供临床参考，不能替代医生判断。</p>';
+    $('sheetBody').innerHTML=h;
+
+    $('saveBtn').onclick=saveRecord;
+    $('copyBtn').onclick=function(){copy(reportText())};
+    if($('shareBtn'))$('shareBtn').onclick=function(){navigator.share({title:'干燥综合征 ESSDAI & ESSPRI 评估报告',text:reportText()}).catch(function(){})};
+    $('newBtn').onclick=function(){closeSheet();resetAll(true)};
+  }
+
+  function reportText(){
+    var r=last.r, p=last.p, DL=DAI_LEVELS[r.dg], L=['【干燥综合征 ESSDAI & ESSPRI 病情评估报告】'];
+    if(p.name||p.sex||p.age)L.push('患者：'+[p.name,p.sex,p.age?p.age+'岁':''].filter(Boolean).join(' / ')+(p.stage?'（'+p.stage+'）':''));
+    if(p.id)L.push('病历号/ID：'+p.id);
+    L.push('评估日期：'+(p.date||today())+(p.doc?'　评估医师：'+p.doc:''));
+    L.push('————————————');
+    if(secMode!=='pri'){
+      L.push('■ ESSDAI 系统活动度总分：'+r.dTotal+' / '+MAX_DAI+' 分（'+(r.dTotal===0?'低度/无系统活动':DL.name)+'）');
+      L.push('  受累器官域（'+r.active.length+'/12）：'+(r.active.length?'':'无'));
+      r.active.forEach(function(a){L.push('  · '+a.n+'：'+a.lt+'（'+a.lv+'×'+a.w+' = '+a.pts+' 分）')});
+      if(r.mciiDai)L.push('  与基线对比：基线 '+r.mciiDai.base+' → '+r.dTotal+'（'+(r.mciiDai.ok?'达到 MCII 改善 ≥3 分':'未达 MCII')+'）');
+    }
+    if(secMode!=='dai'){
+      if(r.pComplete){
+        L.push('■ ESSPRI 患者自评总分：'+f1(r.pMean)+' / 10.0 分（'+(r.pPass?'症状可接受 PASS <5':'症状负担较重 ≥5')+'）');
+        L.push('  近 2 周分项：干燥 '+r.pri.dry+' / 疲劳 '+r.pri.fat+' / 疼痛 '+r.pri.pain);
+        if(r.mciiPri)L.push('  与基线对比：基线 '+f1(r.mciiPri.base)+' → '+f1(r.pMean)+'（'+(r.mciiPri.ok?'达到 MCII 改善':'未达 MCII')+'）');
+      }else L.push('■ ESSPRI 患者自评：未完成');
+    }
+    L.push('————————————');
+    if(secMode==='both'&&r.pComplete)L.push('综合提示：'+phenotypeText(r).t);
+    if(secMode!=='pri')L.push('临床建议：'+DL.adv);
+    L.push('注：结果仅供临床参考，不能替代医生判断。');
+    return L.join('\n');
+  }
+
+  function copy(t){
+    var ok=function(){toast('报告已复制到剪贴板')};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+    function fb(){var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,99999);
+      try{document.execCommand('copy');ok()}catch(e){toast('复制失败，请手动复制')}document.body.removeChild(ta)}
+  }
+
+  function saveRecord(){
+    var r=last.r;
+    if(secMode==='pri'&&!r.pComplete){toast('请先完成 ESSPRI 三项评分再保存');return}
+    var h=store.get(K_HIST,[]);
+    h.push({ts:Date.now(),date:last.p.date||today(),p:last.p,mode:secMode,
+            dTotal:secMode==='pri'?null:r.dTotal,dg:r.dg,
+            actNames:r.active.map(function(a){return a.sn+'+'+a.pts}),
+            pMean:r.pComplete?Math.round(r.pMean*10)/10:null,pPass:r.pPass,pri:r.pri});
+    store.set(K_HIST,h);toast('✅ 已保存到评估记录');
+    $('saveBtn').textContent='✓ 已保存';$('saveBtn').disabled=true;$('saveBtn').style.opacity=.6;
+  }
+
+  function openSheet(){buildResult();$('mask').classList.add('show');$('sheet').classList.add('show');$('sheetBody').scrollTop=0;document.body.classList.add('lock')}
+  function closeSheet(){$('mask').classList.remove('show');$('sheet').classList.remove('show');document.body.classList.remove('lock')}
+  $('resultBtn').onclick=openSheet;$('resultBtn2').onclick=openSheet;$('mask').onclick=closeSheet;$('closeSheet').onclick=closeSheet;
+
+  function resetAll(keepPatient){
+    DOMAINS.forEach(function(d){dai[d.k]=0;folded[d.k]=false});
+    PRI_ITEMS.forEach(function(it){pri[it.k]=null});
+    if(!keepPatient){PF.forEach(function(f){$('f_'+f).value=''});$('f_date').value=today();$('v_bdai').value='';$('v_bpri').value=''}
+    renderPri();renderDomains();update();saveDraft();window.scrollTo({top:0,behavior:'smooth'});toast('已清空，可开始新的评估');
+  }
+  $('resetBtn').onclick=function(){if(confirm('确定清空当前所有评分与患者信息？'))resetAll(false)};
+
+  /* ================= 调取上次记录 ================= */
+  function pkey(p){return (p.name||'未填写姓名')+(p.id?'（'+p.id+'）':'')}
+  $('fillBase').onclick=function(){
+    var p=patient(),k=pkey(p);
+    if(!p.name&&!p.id){toast('请先在患者信息中填写姓名或病历号');return}
+    var h=store.get(K_HIST,[]).filter(function(r){return pkey(r.p)===k}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts});
+    if(!h.length){toast('未找到该患者的历史记录');return}
+    var r=h[h.length-1];
+    if(r.dTotal!=null)$('v_bdai').value=r.dTotal;
+    if(r.pMean!=null)$('v_bpri').value=r.pMean;
+    update();saveDraft();
+    toast('已调取 '+r.date+' 记录'+(r.dTotal!=null?' ESSDAI:'+r.dTotal:'')+(r.pMean!=null?' ESSPRI:'+f1(r.pMean):''));
+  };
+
+  /* ================= 记录页与双趋势图 ================= */
+  function renderHistory(){
+    var h=store.get(K_HIST,[]).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts});
+    var ks=[];h.forEach(function(r){var k=pkey(r.p);if(ks.indexOf(k)<0)ks.push(k)});
+    var f=$('patientFilter'),cur=f.value;if(ks.indexOf(cur)<0)cur='';
+    f.innerHTML='<option value="">全部患者（'+h.length+' 条）</option>'+ks.map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');
+    var list=cur?h.filter(function(r){return pkey(r.p)===cur}):h;
+    drawTrend(list);$('trendCount').textContent=list.length?'共 '+list.length+' 次':'';
+    if(!list.length){$('histList').innerHTML='<div class="empty"><div class="e">📭</div>暂无评估记录<br>完成评估后点击「保存记录」即可在此查看</div>';return}
+    $('histList').innerHTML=list.slice().reverse().map(function(r){
+      var dc=r.dTotal!=null?DAI_LEVELS[r.dg].c:'#94a3b5';
+      var pc=r.pMean!=null?(r.pPass?'#16a34a':'#ea580c'):'#94a3b5';
+      var sub=[r.date];
+      if(r.dTotal!=null)sub.push('ESSDAI '+r.dTotal+'（'+(r.actNames&&r.actNames.length?r.actNames.join('、'):'无受累域')+'）');
+      if(r.pMean!=null)sub.push('ESSPRI '+f1(r.pMean));
+      return '<div class="hrow"><div class="hpair">'+
+        '<div class="hnum" style="background:'+dc+'"><small>DAI</small>'+(r.dTotal!=null?r.dTotal:'—')+'</div>'+
+        '<div class="hnum" style="background:'+pc+'"><small>PRI</small>'+(r.pMean!=null?f1(r.pMean):'—')+'</div></div>'+
+        '<div class="hm"><div class="a">'+esc(pkey(r.p))+'</div><div class="b">'+esc(sub.join(' · '))+'</div></div>'+
+        '<button class="x" data-del="'+r.ts+'">🗑</button></div>';
+    }).join('');
+  }
+
+  function drawTrend(list){
+    var pts=list.slice(-12);
+    if(!pts.length){$('trend').innerHTML='<div class="empty" style="padding:20px">保存评估后显示 ESSDAI 与 ESSPRI 趋势曲线</div>';return}
+    var W=340,H=196,l=30,r=28,t=22,b=26;
+    var maxD=Math.max(18,Math.ceil((Math.max.apply(null,pts.map(function(p){return p.dTotal||0}))+3)/5)*5);
+    var yD=function(v){return t+(H-t-b)*(1-v/maxD)}, yP=function(v){return t+(H-t-b)*(1-v/10)};
+    var x=function(i){return pts.length===1?(l+W-r)/2:l+(W-l-r)*i/(pts.length-1)};
+    var s='<svg viewBox="0 0 '+W+' '+H+'">';
+    // legend
+    s+='<circle cx="'+(l+4)+'" cy="10" r="4" fill="#0369a1"/><text x="'+(l+12)+'" y="14" font-size="10.5" fill="#0369a1" font-weight="600">ESSDAI（左轴）</text>';
+    s+='<circle cx="'+(l+110)+'" cy="10" r="4" fill="#6366f1"/><text x="'+(l+118)+'" y="14" font-size="10.5" fill="#6366f1" font-weight="600">ESSPRI（右轴 0-10）</text>';
+    [[0,5],[5,14],[14,maxD]].forEach(function(bd,i){s+='<rect x="'+l+'" y="'+yD(bd[1])+'" width="'+(W-l-r)+'" height="'+(yD(bd[0])-yD(bd[1]))+'" fill="'+DAI_LEVELS[i].c+'" opacity=".08"/>'});
+    [0,5,14,maxD].forEach(function(v){s+='<text x="'+(l-4)+'" y="'+(yD(v)+4)+'" font-size="10" fill="#94a3b5" text-anchor="end">'+v+'</text>'});
+    [0,5,10].forEach(function(v){s+='<text x="'+(W-r+4)+'" y="'+(yP(v)+4)+'" font-size="10" fill="#a5b4fc">'+v+'</text>'});
+
+    var dPts=[], pPts=[];
+    pts.forEach(function(p,i){if(p.dTotal!=null)dPts.push([x(i),yD(p.dTotal),p.dTotal,DAI_LEVELS[p.dg].c]);if(p.pMean!=null)pPts.push([x(i),yP(p.pMean),f1(p.pMean)])});
+    if(dPts.length>1)s+='<polyline fill="none" stroke="#0369a1" stroke-width="2.4" stroke-linejoin="round" points="'+dPts.map(function(a){return a[0]+','+a[1]}).join(' ')+'"/>';
+    if(pPts.length>1)s+='<polyline fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" points="'+pPts.map(function(a){return a[0]+','+a[1]}).join(' ')+'"/>';
+    dPts.forEach(function(a){s+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="4.5" fill="#fff" stroke="'+a[3]+'" stroke-width="2.8"/><text x="'+a[0]+'" y="'+(a[1]-8)+'" font-size="10.5" font-weight="700" fill="#0369a1" text-anchor="middle">'+a[2]+'</text>'});
+    pPts.forEach(function(a){s+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="4" fill="#6366f1"/><text x="'+a[0]+'" y="'+(a[1]+14)+'" font-size="10" font-weight="600" fill="#6366f1" text-anchor="middle">'+a[2]+'</text>'});
+    pts.forEach(function(p,i){if(pts.length<=6||i%2===0||i===pts.length-1)s+='<text x="'+x(i)+'" y="'+(H-7)+'" font-size="10" fill="#94a3b5" text-anchor="middle">'+p.date.slice(5)+'</text>'});
+    $('trend').innerHTML=s+'</svg>';
+  }
+
+  $('patientFilter').onchange=renderHistory;
+  $('histList').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b||!confirm('删除这条评估记录？'))return;
+    store.set(K_HIST,store.get(K_HIST,[]).filter(function(r){return String(r.ts)!==b.dataset.del}));renderHistory()});
+  $('clearHist').onclick=function(){if(confirm('确定清空全部评估记录？此操作不可恢复。')){store.set(K_HIST,[]);renderHistory()}};
+
+  /* ================= 说明页表格 ================= */
+  $('guideDaiTable').innerHTML='<tr><th>分级</th><th>阈值</th><th>临床建议</th></tr>'+DAI_LEVELS.map(function(L){
+    return '<tr><td style="white-space:nowrap"><span class="dotc" style="background:'+L.c+'"></span><b style="color:'+L.c+'">'+L.name+'</b></td><td style="white-space:nowrap">'+L.th+'</td><td>'+L.adv+'</td></tr>';
+  }).join('');
+  $('guideWeightTable').innerHTML='<tr><th>器官域</th><th>权重</th><th>可选等级</th><th>最高分</th></tr>'+DOMAINS.map(function(d,i){
+    var lvs=d.opts.map(function(o){return o.lv}).join(', '), mx=d.opts[d.opts.length-1].lv*d.w;
+    return '<tr><td>'+(i+1)+'. '+d.icon+' '+d.n+'</td><td style="white-space:nowrap">×'+d.w+'</td><td style="white-space:nowrap">'+lvs+'</td><td style="white-space:nowrap"><b>'+mx+'</b></td></tr>';
+  }).join('')+'<tr><td><b>合计（12 域）</b></td><td>—</td><td>—</td><td><b>123</b></td></tr>';
+
+  /* ================= 底部 Tab 导航 ================= */
+  document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){
+    var v=t.dataset.view;document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===t)});
+    ['assess','history','guide'].forEach(function(k){$('view-'+k).hidden=k!==v});
+    $('scorebar').hidden=v!=='assess';
+    $('app').style.paddingBottom=v==='assess'?'':'calc(76px + env(safe-area-inset-bottom))';
+    if(v==='history')renderHistory();window.scrollTo(0,0);
+  })});
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},1700)}
+
+  renderPri();renderDomains();applySecMode();
+})();
+</script>
+</body>
+</html>
